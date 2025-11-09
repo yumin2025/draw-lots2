@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>隨機抽選號碼器</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Inter 字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* 使用 Inter 和 Noto Sans TC 作為字體 */
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #111827; /* 深灰藍色背景 */
+            color: #f3f4f6; /* 淺灰色文字 */
+        }
+        /* 自訂卡片樣式 */
+        .card {
+            background-color: #1f2937; /* 灰藍色卡片 */
+            border-radius: 0.75rem; /* 圓角 */
+            padding: 2rem;
+            border: 1px solid #374151;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* 自訂輸入框樣式 */
+        .input-field {
+            background-color: #374151;
+            border: 1px solid #4b5563;
+            color: #f3f4f6;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #3b82f6; /* 藍色焦點 */
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+        }
+        /* 自訂按鈕樣式 */
+        .btn {
+            background-color: #3b82f6; /* 藍色 */
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            width: 100%;
+        }
+        .btn:hover {
+            background-color: #2563eb; /* 深藍色 */
+        }
+        .btn:active {
+            transform: scale(0.98);
+        }
+        /* 號碼球樣式 */
+        .number-ball {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 3rem; /* 寬度 */
+            height: 3rem; /* 高度 */
+            border-radius: 50%; /* 圓形 */
+            background-color: #059669; /* 綠色 */
+            color: white;
+            font-weight: 700;
+            font-size: 1.125rem; /* 字體大小 */
+            margin: 0.25rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0; /* 防止球體在 flex 佈局中被壓縮 */
+        }
+        /* 第二部分的號碼球使用不同顏色 */
+        .number-ball-alt {
+            background-color: #d97706; /* 琥珀色 */
+        }
+        /* 錯誤訊息樣式 */
+        .error-msg {
+            color: #ef4444; /* 紅色 */
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+        /* 結果容器樣式 */
+        .result-container {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #374151;
+            border-radius: 0.5rem;
+            min-height: 50px;
+        }
+        .result-group {
+            margin-bottom: 1rem;
+        }
+        .result-label {
+            font-weight: 600;
+            font-size: 1.125rem;
+            color: #9ca3af; /* 灰色標籤 */
+            margin-bottom: 0.5rem;
+        }
+        .result-numbers {
+            display: flex;
+            flex-wrap: wrap; /* 允許換行 */
+            gap: 0.5rem; /* 球之間的間隙 */
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    
+    <div class="max-w-7xl mx-auto">
+        <h1 class="text-4xl font-bold text-center mb-10 text-white">
+            隨機抽選號碼器
+        </h1>
+
+        <!-- 使用 Grid 佈局，桌面兩欄，手機單欄 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <!-- 第一部分：範圍抽選 -->
+            <div class="card space-y-6">
+                <h2 class="text-3xl font-bold text-white border-b border-gray-600 pb-3">
+                    第一部分：範圍抽選
+                </h2>
+                
+                <div>
+                    <label for="maxNumber" class="block text-sm font-medium text-gray-300 mb-2">
+                        輸入最大值 (1 到 N)
+                    </label>
+                    <input type="number" id="maxNumber" class="input-field" placeholder="例如：49">
+                    <div id="part1Error" class="error-msg h-5"></div>
+                </div>
+
+                <button id="drawPart1" class="btn">
+                    開始抽選
+                </button>
+
+                <!-- 抽選結果 -->
+                <div id="part1Results" class="space-y-4 pt-4">
+                    <!-- 程式碼將動態生成結果 -->
+                </div>
+            </div>
+
+            <!-- 第二部分：清單抽選 -->
+            <div class="card space-y-6">
+                <h2 class="text-3xl font-bold text-white border-b border-gray-600 pb-3">
+                    第二部分：清單抽選
+                </h2>
+
+                <div>
+                    <label for="numberList" class="block text-sm font-medium text-gray-300 mb-2">
+                        抽選數字 (用逗號隔開)
+                    </label>
+                    <input type="text" id="numberList" class="input-field" placeholder="例如：1, 5, 8, 20, 33">
+                </div>
+
+                <div>
+                    <label for="quantity" class="block text-sm font-medium text-gray-300 mb-2">
+                        抽選數量
+                    </label>
+                    <input type="number" id="quantity" class="input-field" placeholder="例如：3">
+                </div>
+                
+                <div id="part2Error" class="error-msg h-5"></div>
+
+                <button id="drawPart2" class="btn">
+                    開始抽選
+                </button>
+                
+                <!-- 抽選結果 -->
+                <div class="pt-4">
+                    <h3 class="result-label">抽選結果：</h3>
+                    <div id="part2Result" class="result-container">
+                        <!-- 程式碼將動態生成結果 -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Fisher-Yates (aka Knuth) 陣列隨機排序演算法
+        function shuffleArray(array) {
+            let currentIndex = array.length,  randomIndex;
+
+            // 當還有元素需要排序
+            while (currentIndex != 0) {
+                // 隨機挑選一個剩下的元素
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+
+                // 交換目前元素和隨機挑選的元素
+                [array[currentIndex], array[randomIndex]] = [
+                    array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // 顯示號碼球的輔助函數
+        function createNumberBall(number, isAlt = false) {
+            const ball = document.createElement('div');
+            ball.className = 'number-ball ' + (isAlt ? 'number-ball-alt' : '');
+            ball.textContent = number;
+            return ball;
+        }
+
+        // --- 第一部分邏輯 ---
+        const drawPart1Button = document.getElementById('drawPart1');
+        const maxNumberInput = document.getElementById('maxNumber');
+        const part1ResultsContainer = document.getElementById('part1Results');
+        const part1Error = document.getElementById('part1Error');
+
+        drawPart1Button.addEventListener('click', () => {
+            const maxNumber = parseInt(maxNumberInput.value, 10);
+            
+            // 清空舊結果和錯誤
+            part1ResultsContainer.innerHTML = '';
+            part1Error.textContent = '';
+
+            // 檢查輸入
+            const totalNumbersNeeded = 5 + 5 + 6 + 6 + 4 + 4; // 總共 30 個
+            if (isNaN(maxNumber) || maxNumber < totalNumbersNeeded) {
+                part1Error.textContent = `最大值必須是數字，且至少為 ${totalNumbersNeeded}。`;
+                return;
+            }
+
+            // 1. 產生 1 到 maxNumber 的陣列
+            const numberPool = [];
+            for (let i = 1; i <= maxNumber; i++) {
+                numberPool.push(i);
+            }
+
+            // 2. 隨機排序陣列
+            const shuffledPool = shuffleArray(numberPool);
+
+            // 3. 根據需求切分陣列
+            const groups = [
+                { name: '第一組', count: 5 },
+                { name: '第二組', count: 5 },
+                { name: '第三組', count: 6 },
+                { name: '第四組', count: 6 },
+                { name: '第五組', count: 4 },
+                { name: '第六組', count: 4 },
+            ];
+
+            let currentIndex = 0;
+            groups.forEach(group => {
+                // 取得該組的號碼
+                const numbers = shuffledPool.slice(currentIndex, currentIndex + group.count);
+                currentIndex += group.count;
+
+                // 排序以便觀看 (可選)
+                numbers.sort((a, b) => a - b);
+
+                // 建立 DOM 元素
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'result-group';
+                
+                const label = document.createElement('h3');
+                label.className = 'result-label';
+                label.textContent = `${group.name} (${group.count}個號碼)：`;
+                groupDiv.appendChild(label);
+
+                const numbersDiv = document.createElement('div');
+                numbersDiv.className = 'result-container result-numbers';
+                
+                numbers.forEach(num => {
+                    numbersDiv.appendChild(createNumberBall(num));
+                });
+
+                groupDiv.appendChild(numbersDiv);
+                part1ResultsContainer.appendChild(groupDiv);
+            });
+        });
+
+        // --- 第二部分邏輯 ---
+        const drawPart2Button = document.getElementById('drawPart2');
+        const numberListInput = document.getElementById('numberList');
+        const quantityInput = document.getElementById('quantity');
+        const part2ResultContainer = document.getElementById('part2Result');
+        const part2Error = document.getElementById('part2Error');
+
+        drawPart2Button.addEventListener('click', () => {
+            const listString = numberListInput.value;
+            const quantity = parseInt(quantityInput.value, 10);
+
+            // 清空舊結果和錯誤
+            part2ResultContainer.innerHTML = '';
+            part2Error.textContent = '';
+
+            // 1. 解析輸入清單
+            const numberList = listString.split(',')  // 用逗號分割
+                .map(s => s.trim())                     // 去除空白
+                .filter(s => s !== '')                  // 過濾空字串
+                .map(s => s);                           // 保留為字串或數字 (這裡我們保留原始輸入)
+            
+            // 2. 檢查輸入
+            if (numberList.length === 0) {
+                part2Error.textContent = '請輸入要抽選的數字清單。';
+                return;
+            }
+            if (isNaN(quantity) || quantity <= 0) {
+                part2Error.textContent = '請輸入有效的抽選數量 (大於 0)。';
+                return;
+            }
+            if (quantity > numberList.length) {
+                part2Error.textContent = '抽選數量不能大於清單中的項目總數。';
+                return;
+            }
+
+            // 3. 隨機排序輸入的清單
+            const shuffledList = shuffleArray([...numberList]); // 複製陣列後排序
+
+            // 4. 取出所需數量
+            const results = shuffledList.slice(0, quantity);
+
+            // 5. 顯示結果
+            results.forEach(item => {
+                part2ResultContainer.appendChild(createNumberBall(item, true)); // 使用替代顏色
+            });
+        });
+
+    </script>
+</body>
+</html>
